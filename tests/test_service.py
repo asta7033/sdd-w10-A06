@@ -23,5 +23,31 @@ def test_claim(sample_db, item_id, claimer, expected_ok):
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
 
+# 第一輪：請從這裡開始加
+
+# 測試登記物品時，不同類別與地點是否符合規則
+@pytest.mark.parametrize("category, location, expected_ok", [
+    ("水壺", "餐廳", True),    # 正常登記
+    ("飛機", "圖書館", False), # 不存在的類別
+    ("雨傘", None, False),     # 沒有提供地點
+    ("雨傘", "月球", False),   # 不合法的地點
+])
+def test_report_found_cases(db, category, location, expected_ok):
+    result = service.report_found(db, category, location)
+    assert result["ok"] is expected_ok
+
+
+# 測試認領時沒有提供物品編號
+def test_claim_without_item_id(sample_db):
+    result = service.claim(sample_db, None, "王小明")
+    assert result["ok"] is False
+
+
+# 測試搜尋雨傘是否能找到兩件物品
+def test_search_umbrella(sample_db):
+    result = service.search(sample_db, "雨傘", None)
+    assert len(result["data"]["items"]) == 2
+
+
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
