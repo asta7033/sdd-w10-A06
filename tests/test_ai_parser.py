@@ -24,5 +24,35 @@ def test_parse_reply_fields(reply, user_text, field, expected):
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
 
+def test_parse_report_coat():
+    result = ai_parser.parse_reply("登記|外套|操場", "我在操場撿到一件外套")
+    assert result == {
+        "action": "登記",
+        "category": "外套",
+        "location": "操場",
+        "item_id": None,
+    }
+
+
+def test_parse_search_bottle():
+    result = ai_parser.parse_reply("查詢|水壺|餐廳", "我的水壺掉在餐廳")
+    assert result == {
+        "action": "查詢",
+        "category": "水壺",
+        "location": "餐廳",
+        "item_id": None,
+    }
+
+
+def test_parse_claim_item_number():
+    result = ai_parser.parse_reply("認領|雨傘|圖書館", "我要認領 23 號雨傘")
+    assert result == {
+        "action": "認領",
+        "category": "雨傘",
+        "location": "圖書館",
+        "item_id": 23,
+    }
+
+
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
