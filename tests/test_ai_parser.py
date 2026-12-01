@@ -24,11 +24,21 @@ def test_parse_reply_fields(reply, user_text, field, expected):
 
 # ---------------- 第一輪：請從這裡開始加 ----------------
 
-def test_parse_report_coat():
-    result = ai_parser.parse_reply("登記|外套|操場", "我在操場撿到一件外套")
+
+@pytest.mark.parametrize("reply, user_text, field, expected", [
+    ("【登記】|【雨傘】|圖書館。", "我在圖書館撿到一把雨傘", "action", "登記"),
+    ("認領|未知|未知", "我要認領 3 號", "item_id", 3),
+    ("查詢|耳機|教室", "我在教室遺失耳機", "category", "耳機"),
+    ("查詢|耳機|月球", "我在月球遺失耳機", "location", "未知"),
+])
+def test_parse_first_round_task_cases(reply, user_text, field, expected):
+    assert ai_parser.parse_reply(reply, user_text)[field] == expected
+
+def test_parse_report_umbrella():
+    result = ai_parser.parse_reply("登記|雨傘|操場", "我在操場撿到一把雨傘")
     assert result == {
         "action": "登記",
-        "category": "外套",
+        "category": "雨傘",
         "location": "操場",
         "item_id": None,
     }
