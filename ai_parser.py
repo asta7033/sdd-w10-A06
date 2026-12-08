@@ -1,3 +1,9 @@
+
+
+def to_halfwidth_digits(text):
+    """W12 新增：把全形數字（０～９）換成半形（0～9）。"""
+    table = str.maketrans("０１２３４５６７８９", "1234567890")
+    return text.translate(table)
 """AI 解讀層：把使用者的一句話，轉成程式看得懂的欄位。
 
 這一層的規矩：
