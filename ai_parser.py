@@ -80,7 +80,7 @@ def parse_reply(reply, user_text):
     category = _find_first(parts[1], CATEGORIES) if len(parts) > 1 else None
     location = _find_first(parts[2], LOCATIONS) if len(parts) > 2 else None
     # 安全網：物品編號只從使用者的原話抓，不採用 AI 給的數字
-    m = re.search(r"\d+", user_text)
+    m = re.search(r"d+", user_text)
     item_id = int(m.group()) if m else None
     return {"action": action or "未知",
             "category": category or "未知",
@@ -95,5 +95,5 @@ def parse_message(user_text, ask_fn):
 
 def to_halfwidth_digits(text):
     """W12 新增：把全形數字（０～９）換成半形（0～9）。"""
-    table = str.maketrans("０１２３４５６７８９", "1234567890")
+    table = str.maketrans("０１２３４５６７８９", "0123456789")
     return text.translate(table)
