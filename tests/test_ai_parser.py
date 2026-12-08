@@ -66,3 +66,48 @@ def test_parse_claim_item_number():
 
 
 # ---------------- 第二輪：邊界與錯誤情況 ----------------
+
+# 編號：兩位數要完整抓到；國字編號抓不到；AI 回覆裡的數字不採用
+@pytest.mark.parametrize("reply, user_text, expected_id", [
+    ("認領|未知|未知", "我要認領 12 號", 12),
+    ("認領|未知|未知", "我要認領三號", None),
+    ("認領|雨傘|未知 5", "我要認領雨傘", None),
+])
+def test_item_id_from_user_text(reply, user_text, expected_id):
+    assert ai_parser.parse_reply(reply, user_text)["item_id"] == expected_id
+
+
+# AI 少回欄位或完全沒回覆時，缺的欄位都是「未知」
+@pytest.mark.parametrize("reply, expected", [
+    ("查詢|耳機", {"action": "查詢", "category": "耳機", "location": "未知"}),
+    ("", {"action": "未知", "category": "未知", "location": "未知"}),
+])
+def test_missing_fields_are_unknown(reply, expected):
+    result = ai_parser.parse_reply(reply, "隨便說說")
+    for field, value in expected.items():
+        assert result[field] == value
+
+
+# 類別欄出現兩個類別時，取最早出現的那一個
+@pytest.mark.parametrize("reply, expected", [
+    ("查詢|雨傘水壺|餐廳", "雨傘"),
+    ("查詢|水壺雨傘|餐廳", "水壺"),
+])
+def test_two_categories_takes_first(reply, expected):
+    assert ai_parser.parse_reply(reply, "隨便說說")["category"] == expected
+
+
+# AI 沒說動作（第一欄不是三種動作之一）時，動作是「未知」
+def test_no_action_is_unknown():
+    assert ai_parser.parse_reply("未知|雨傘|圖書館", "雨傘")["action"] == "未知"
+
+
+# 關鍵字版假 AI：「有人撿到」是查詢、「我在…撿到」是登記
+@pytest.mark.parametrize("user_text, expected_action", [
+    ("有人撿到學生證嗎", "查詢"),
+    ("我在操場撿到一個水壺", "登記"),
+    ("我要認領 2 號", "認領"),
+])
+def test_keyword_ask_action(user_text, expected_action):
+    ask = ai_parser.make_keyword_ask()
+    assert ai_parser.parse_message(user_text, ask)["action"] == expected_action
