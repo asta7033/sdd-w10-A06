@@ -119,3 +119,15 @@ def category_stats(db_path):
     finally:
         conn.close()
     return [{"類別": r[0], "總件數": r[1], "待認領": r[2], "已認領": r[3]} for r in rows]
+
+
+def count_waiting(db_path):
+    """計算目前待認領的物品數量。"""
+    conn = sqlite3.connect(db_path)
+    try:
+        row = conn.execute(
+            "SELECT COUNT(*) FROM items WHERE status = '待認領'"
+        ).fetchone()
+        return row[0]
+    finally:
+        conn.close()

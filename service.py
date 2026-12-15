@@ -82,14 +82,7 @@ def handle_message(db_path, user_text, claimer, ask_fn):
 
 
 # ---------------- W12 第一輪 ----------------
+
 def count_waiting(db_path):
-    """W12 新增：目前有幾件物品等待認領。"""
-    import sqlite3
-
-    conn = sqlite3.connect(db_path)
-    n = conn.execute(
-        "SELECT COUNT(*) FROM items WHERE status = '待認領'"
-    ).fetchone()[0]
-    conn.close()
-    return n
-
+    """計算目前待認領的物品數量。"""
+    return repo.count_waiting(db_path)
