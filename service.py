@@ -85,4 +85,4 @@ def handle_message(db_path, user_text, claimer, ask_fn):
 
 def count_waiting(db_path):
     """計算目前待認領的物品數量。"""
-    return repo.count_waiting(db_path)
+    return len(repo.find_items(db_path))
