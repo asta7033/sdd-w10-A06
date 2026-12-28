@@ -97,6 +97,8 @@ def test_search_without_condition(sample_db):
 def test_handle_message_search_by_location(sample_db, fake_ai):
     ask = fake_ai({"有人在餐廳撿到東西嗎": "查詢|未知|餐廳"})
     result = service.handle_message(sample_db, "有人在餐廳撿到東西嗎", "", ask)
+    assert [it["id"] for it in result["data"]["items"]] == [2]
+
 
 
 # ---------------- W12 第一輪 ----------------
